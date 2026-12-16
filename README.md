@@ -33,15 +33,15 @@ Full Stack Developer (Ingeniería de Sistemas – UNT) enfocado en producto. Mi 
 > Todos con CI, testing y documentación técnica. Código abierto, pensado para producción.
 
 #### 1. [LamkSew: Sistema de Producción Offline-First](https://github.com/Lamk-S/sewing-system)
-PWA transaccional para gestión de pagos a destajo en manufactura textil. Diseñada para operar 100% sin conexión en talleres con WiFi inestable.
+PWA transaccional para gestión de producción, asistencia y liquidación a destajo en manufactura textil, diseñada para operar 100% sin conexión en planta.
 
 **Decisiones de ingeniería:**
-- Sync resiliente con `local_id` (UUID) e idempotencia en upserts a Supabase
-- Inmutabilidad financiera (`precio_aplicado`) + triggers PostgreSQL contra manipulación de reloj
-- RBAC real con RLS: `trabajador_id = auth.uid()` y `get_user_rol()` en JWT
-- `useLiveQuery` (Dexie) para operarios, TanStack Query para dashboard admin
+- **Sync idempotente:** Persistencia local en IndexedDB (`Dexie.js`) con `local_id` (UUIDv4) y manejo de errores determinísticos (`LK001`–`LK004`) en *upserts* hacia Supabase.
+- **Inmutabilidad financiera y anti-fraude:** Congelamiento de tarifas (`precio_aplicado`) vía triggers PostgreSQL y control temporal unificado (`America/Lima`) contra *time spoofing*.
+- **Zero Trust (RBAC + RLS):** Políticas granulares a nivel de fila (`trabajador_id = auth.uid()` y `get_user_rol()`) con auditoría automática de anomalías operativas.
+- **Arquitectura dual:** Lectura reactiva (`useLiveQuery`) para operarios en planta y caché analítico (`TanStack Query v5`) con exportación dinámica a Excel/PDF para gerencia.
 
-`React 19` `TypeScript` `Supabase (PostgreSQL + RLS)` `Dexie.js` `TanStack Query` `Tailwind v4` `Playwright`
+`React 19` `TypeScript 5.9` `Supabase (PostgreSQL + RLS)` `Dexie.js` `TanStack Query v5` `Tailwind CSS v4` `Vitest` `Playwright`
 
 #### 2. [Ecosistema Lamk Shop](https://github.com/Lamk-S/lamk-shop) + [LamkScan Mobile](https://github.com/Lamk-S/lamk-sp-scanner)
 Sistema POS & inventario para retail deportivo + app móvil de escaneo. Flujo de caja optimizado para alto volumen.
